@@ -1,9 +1,16 @@
-from typing import Dict, Any
-from app.utility import Helperclass
+from functools import lru_cache
+from typing import Any, Dict
+
 from langchain_core.messages import HumanMessage
 
-helper = Helperclass()
-llm = helper.openai_client()
+from app.utility import Helperclass
+
+
+@lru_cache(maxsize=1)
+def get_llm():
+    """Construct the chat client only when answer generation is used."""
+    return Helperclass().openai_client()
+
 
 def generate_node(state: Dict[str, Any]) -> Dict[str, Any]:
     question = state.get("question")
@@ -12,7 +19,7 @@ def generate_node(state: Dict[str, Any]) -> Dict[str, Any]:
     context = "\n\n".join(retrieved_docs)
     prompt = f"""
     Answer the user's question based only on the context below.
-    
+
     Context:
     \"\"\"
     {context}
@@ -21,8 +28,6 @@ def generate_node(state: Dict[str, Any]) -> Dict[str, Any]:
     Question: {question}
     """
 
-    message = HumanMessage(content=prompt)
-    response = llm.invoke([message])
-
+    response = get_llm().invoke([HumanMessage(content=prompt)])
     state["final_answer"] = response.content.strip()
     return state

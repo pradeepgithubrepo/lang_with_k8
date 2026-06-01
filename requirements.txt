@@ -3,7 +3,8 @@ langchain-openai
 langchain_google_genai
 langchain-core
 langchain_community
-dotenv
+langchain-text-splitters
+python-dotenv
 langgraph
 docx2txt
 pypdf
@@ -13,6 +14,7 @@ python-multipart
 fastapi
 uvicorn
 streamlit
+requests
 faiss-cpu
 tiktoken
 duckduckgo-search
